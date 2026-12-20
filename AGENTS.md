@@ -24,7 +24,10 @@ src/updsts/
 src/updsts_main.py  ローカルのソースを MCP サーバーとして起動するスクリプト（PEP 723 のインライン依存を持つ）
 test/             モジュールごとの pytest
 .claude-plugin/   Claude Code プラグインのマニフェスト
-.mcp.json         プラグイン用 MCP サーバー設定（uvx updsts@latest mcp --mcp-server。PyPI 公開版を起動する）
+.codex-plugin/    Codex プラグインのマニフェスト（mcpServers で .mcp.json を共用する）
+.antigravity-plugin/  Antigravity プラグインのマニフェスト（MCP 設定は mcp_config.json）
+.mcp.json         Claude Code / Codex 共用の MCP サーバー設定（uvx updsts@latest mcp --mcp-server。PyPI 公開版を起動する）
+mcp_config.json   Antigravity 用の MCP サーバー設定。.mcp.json と同じ内容（Antigravity は .mcp.json を読まない）
 .vscode/mcp.json  ワークスペース用 MCP サーバー設定（uv run --script src/updsts_main.py mcp --mcp-server。手元のソースを起動する）
 .github/workflows/publish.yml  タグ push で TestPyPI → PyPI へ公開する（Trusted Publishing）
 ```
@@ -89,12 +92,14 @@ uv run updsts --help    # ローカル実行
 - MCP ツールの戻り値やログに秘密情報を生の値で含めない。`get_profile_info` / `get_profile_list` を MCP から呼ぶときは `secret_mask=True` を渡す
 - ログは stderr に出す。stdout は MCP の stdio 通信に使われる
 - 依存を変えるときは `pyproject.toml` と `src/updsts_main.py` のインライン依存の両方を更新し、`uv.lock` も更新する（`uv lock`、間接依存だけなら `uv lock --upgrade-package <name>`）
-- バージョンは `pyproject.toml` と `.claude-plugin/plugin.json` の両方にある
+- バージョンは `pyproject.toml` と、3 つのプラグインマニフェスト（`.claude-plugin/` / `.codex-plugin/` / `.antigravity-plugin/` の `plugin.json`）にある
+- MCP サーバー設定を変えるときは `.mcp.json` と `mcp_config.json` を同じ内容にそろえる
+- ルートに `plugin.json` は置かない（Antigravity で他ツールの manifest が shadow されるため）。`agy plugin validate .` の「`.mcp.json` / `AGENTS.md` は読まれない」警告は想定どおりで、対処不要
 - `.mcp.json` は PyPI の公開版を起動する。ソースの変更を MCP 経由で試すときは `.vscode/mcp.json`（手元のソースを起動）を使う
 
 ## 公開
 
 - `v*` のタグを push すると `.github/workflows/publish.yml` が動き、テスト → ビルド → TestPyPI → PyPI の順に公開する
 - 公開は Trusted Publishing（OIDC）で行い、attestation（provenance）が付く。PyPI と TestPyPI の両方に Trusted Publisher の登録が必要で、Workflow name は `publish.yml`、Environment は `pypi` / `testpypi`
-- 同じバージョンは再アップロードできない。公開前に `pyproject.toml` と `.claude-plugin/plugin.json` のバージョンを上げる
-- タグ push のときは、タグ（`v` を除く）と `pyproject.toml` のバージョンが違う場合、または `plugin.json` と `pyproject.toml` のバージョンが違う場合に、ワークフローは最初のジョブで失敗する
+- 同じバージョンは再アップロードできない。公開前に `pyproject.toml` と 3 つのプラグインマニフェストのバージョンを上げる
+- タグ push のときは、タグ（`v` を除く）・`pyproject.toml`・3 つのプラグインマニフェストのバージョンが一致しない場合、ワークフローは最初のジョブで失敗する

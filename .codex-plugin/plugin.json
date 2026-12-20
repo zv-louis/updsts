@@ -1,0 +1,22 @@
+{
+  "name": "updsts-mcp",
+  "version": "0.10.1",
+  "description": "MCP server that gets AWS STS credentials using an existing AWS profile and a TOTP token, and updates the credentials file. Secrets are masked in responses.",
+  "author": {
+    "name": "kanok-one",
+    "email": "zervoid77@gmail.com"
+  },
+  "homepage": "https://github.com/zv-louis/updsts",
+  "repository": "https://github.com/zv-louis/updsts",
+  "license": "MIT",
+  "keywords": ["aws", "sts", "mfa", "totp", "mcp"],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "updsts",
+    "shortDescription": "Update AWS STS credentials with a TOTP token",
+    "longDescription": "Gets temporary AWS STS credentials from an existing profile and a TOTP token, and updates the AWS credentials file. Access keys, secret keys and session tokens are masked in responses.",
+    "developerName": "kanok-one",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"]
+  }
+}

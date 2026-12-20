@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "zv-updsts": {
+      "command": "uvx",
+      "args": [
+        "updsts@latest",
+        "mcp",
+        "--mcp-server"
+      ]
+    }
+  }
+}
